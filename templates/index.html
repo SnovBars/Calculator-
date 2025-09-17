@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Расширенный калькулятор для информатики</title>
+    <!-- Подключаем Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Подключаем иконки Bootstrap -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <style>
+        :root {
+            --primary-color: #4e73df;
+            --secondary-color: #6f42c1;
+            --accent-color: #36b9cc;
+            --light-bg: #f8f9fc;
+            --dark-bg: #2e59d9;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            padding-top: 20px;
+            padding-bottom: 50px;
+        }
+        
+        .calculator-card {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 0.15rem 1.75rem 0 rgba(58, 59, 69, 0.15);
+            margin-bottom: 20px;
+            transition: transform 0.3s;
+        }
+        
+        .calculator-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .calculator-card .card-header {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            color: white;
+            border-radius: 15px 15px 0 0 !important;
+            font-weight: 600;
+        }
+        
+        .nav-tabs .nav-link {
+            color: #6c757d;
+            font-weight: 500;
+            border: none;
+        }
+        
+        .nav-tabs .nav-link.active {
+            color: var(--primary-color);
+            border-bottom: 3px solid var(--primary-color);
+            background: transparent;
+        }
+        
+        .result-box {
+            background: var(--light-bg);
+            border-left: 4px solid var(--accent-color);
+            padding: 15px;
+            border-radius: 5px;
+            margin-top: 20px;
+        }
+        
+        .formula-item {
+            border-left: 4px solid var(--secondary-color);
+            padding: 10px 15px;
+            margin-bottom: 10px;
+            background: white;
+            border-radius: 5px;
+            box-shadow: 0 0.15rem 0.5rem 0 rgba(0, 0, 0, 0.1);
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            border: none;
+        }
+        
+        .btn-primary:hover {
+            background: linear-gradient(135deg, var(--secondary-color) 0%, var(--primary-color) 100%);
+        }
+        
+        .calculator-icon {
+            font-size: 1.2rem;
+            margin-right: 8px;
+        }
+        
+        .memory-unit-box {
+            background: linear-gradient(135deg, #36b9cc 0%, #1cc88a 100%);
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .memory-result {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+        
+        .tab-pane {
+            padding: 20px 0;
+        }
+        
+        .history-item {
+            border-left: 4px solid var(--primary-color);
+            padding: 10px 15px;
+            margin-bottom: 10px;
+            background: white;
+            border-radius: 5px;
+            box-shadow: 0 0.15rem 0.5rem 0 rgba(0, 0, 0, 0.1);
+        }
+        
+        .history-time {
+            font-size: 0.8rem;
+            color: #6c757d;
+        }
+        
+        .operation-box {
+            background: linear-gradient(135deg, #6f42c1 0%, #4e73df 100%);
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="row mb-4">
+            <div class="col-12 text-center">
+                <h1 class="display-4 fw-bold text-dark mb-3">
+                    <i class="bi bi-calculator-fill"></i> Умный калькулятор
+                </h1>
+                <p class="lead text-muted">Все необходимые вычисления для информатики в одном месте</p>
+            </div>
+        </div>
+
+        <ul class="nav nav-tabs mb-4" id="calculatorTabs" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active" id="calculator-tab" data-bs-toggle="tab" data-bs-target="#calculator" type="button" role="tab" aria-controls="calculator" aria-selected="true">
+                    <i class="bi bi-calculator"></i> Калькулятор
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="history-tab" data-bs-toggle="tab" data-bs-target="#history" type="button" role="tab" aria-controls="history" aria-selected="false">
+                    <i class="bi bi-clock-history"></i> История
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="formulas-tab" data-bs-toggle="tab" data-bs-target="#formulas" type="button" role="tab" aria-controls="formulas" aria-selected="false">
+                    <i class="bi bi-journal-text"></i> Формулы
+                </button>
+            </li>
+        </ul>
+
+        <div class="tab-content" id="calculatorTabsContent">
+            <div class="tab-pane fade show active" id="calculator" role="tabpanel" aria-labelledby="calculator-tab">
+                <!-- Секция арифметических операций с разными системами счисления -->
+                <div class="row mb-4">
+                    <div class="col-12">
+                        <div class="operation-box">
+                            <h4><i class="bi bi-calculator"></i> Арифметические операции с системами счисления</h4>
+                            <form method="POST" class="row g-3 align-items-end">
+                                <div class="col-md-2">
+                                    <label class="form-label text-white">Число 1</label>
+                                    <input type="text" class="form-control" name="operation_num1" placeholder="Число" value="{{ last_operation_num1 }}" required>
+                                </div>
+                                <div class="col-md-2">
+                                    <label class="form-label text-white">Система 1</label>
+                                    <select class="form-select" name="operation_base1">
+                                        <option value="2" {% if last_operation_base1 == '2' %}selected{% endif %}>Двоичная (2)</option>
+                                        <option value="8" {% if last_operation_base1 == '8' %}selected{% endif %}>Восьмеричная (8)</option>
+                                        <option value="10" {% if last_operation_base1 == '10' %}selected{% endif %}>Десятичная (10)</option>
+                                        <option value="16" {% if last_operation_base1 == '16' %}selected{% endif %}>Шестнадцатеричная (16)</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-2">
+                                    <label class="form-label text-white">Операция</label>
+                                    <select class="form-select" name="operation">
+                                        <option value="+" {% if last_operation == '+' %}selected{% endif %}>+ (сложение)</option>
+                                        <option value="-" {% if last_operation == '-' %}selected{% endif %}>- (вычитание)</option>
+                                        <option value="*" {% if last_operation == '*' %}selected{% endif %}>× (умножение)</option>
+                                        <option value="/" {% if last_operation == '/' %}selected{% endif %}>÷ (деление)</option>
+                                        <option value="^" {% if last_operation == '^' %}selected{% endif %}>^ (степень)</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-2">
+                                    <label class="form-label text-white">Число 2</label>
+                                    <input type="text" class="form-control" name="operation_num2" placeholder="Число" value="{{ last_operation_num2 }}" required>
+                                </div>
+                                <div class="col-md-2">
+                                    <label class="form-label text-white">Система 2</label>
+                                    <select class="form-select" name="operation_base2">
+                                        <option value="2" {% if last_operation_base2 == '2' %}selected{% endif %}>Двоичная (2)</option>
+                                        <option value="8" {% if last_operation_base2 == '8' %}selected{% endif %}>Восьмеричная (8)</option>
+                                        <option value="10" {% if last_operation_base2 == '10' %}selected{% endif %}>Десятичная (10)</option>
+                                        <option value="16" {% if last_operation_base2 == '16' %}selected{% endif %}>Шестнадцатеричная (16)</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-2">
+                                    <label class="form-label text-white">Результат в</label>
+                                    <select class="form-select" name="operation_result_base">
+                                        <option value="2" {% if last_operation_result_base == '2' %}selected{% endif %}>Двоичная (2)</option>
+                                        <option value="8" {% if last_operation_result_base == '8' %}selected{% endif %}>Восьмеричная (8)</option>
+                                        <option value="10" {% if last_operation_result_base == '10' %}selected{% endif %}>Десятичная (10)</option>
+                                        <option value="16" {% if last_operation_result_base == '16' %}selected{% endif %}>Шестнадцатеричная (16)</option>
+                                    </select>
+                                </div>
+                                <div class="col-12 mt-3">
+                                    <button type="submit" class="btn btn-light w-100">
+                                        <i class="bi bi-calculator-fill"></i> Вычислить
+                                    </button>
+                                </div>
+                            </form>
+                            {% if operation_result %}
+                            <div class="memory-result mt-3 text-center">
+                                Результат: {{ operation_result }}
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Секция перевода единиц памяти -->
+                <div class="row mb-4">
+                    <div class="col-12">
+                        <div class="memory-unit-box">
+                            <h4><i class="bi bi-hdd-stack"></i> Перевод единиц измерения памяти</h4>
+                            <form method="POST" class="row g-3 align-items-end">
+                                <div class="col-md-3">
+                                    <label class="form-label text-white">Значение</label>
+                                    <input type="number" step="any" class="form-control" name="memory_value" placeholder="Введите значение" value="{{ last_memory_value }}" required>
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label text-white">Из единицы</label>
+                                    <select class="form-select" name="from_unit">
+                                        <option value="bit" {% if last_from_unit == 'bit' %}selected{% endif %}>Бит</option>
+                                        <option value="byte" {% if last_from_unit == 'byte' %}selected{% endif %}>Байт</option>
+                                        <option value="kb" {% if last_from_unit == 'kb' %}selected{% endif %}>Килобайт</option>
+                                        <option value="mb" {% if last_from_unit == 'mb' %}selected{% endif %}>Мегабайт</option>
+                                        <option value="gb" {% if last_from_unit == 'gb' %}selected{% endif %}>Гигабайт</option>
+                                        <option value="tb" {% if last_from_unit == 'tb' %}selected{% endif %}>Терабайт</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label text-white">В единицу</label>
+                                    <select class="form-select" name="to_unit">
+                                        <option value="bit" {% if last_to_unit == 'bit' %}selected{% endif %}>Бит</option>
+                                        <option value="byte" {% if last_to_unit == 'byte' %}selected{% endif %}>Байт</option>
+                                        <option value="kb" {% if last_to_unit == 'kb' %}selected{% endif %}>Килобайт</option>
+                                        <option value="mb" {% if last_to_unit == 'mb' %}selected{% endif %}>Мегабайт</option>
+                                        <option value="gb" {% if last_to_unit == 'gb' %}selected{% endif %}>Гигабайт</option>
+                                        <option value="tb" {% if last_to_unit == 'tb' %}selected{% endif %}>Терабайт</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-3">
+                                    <button type="submit" class="btn btn-light w-100">
+                                        <i class="bi bi-arrow-repeat"></i> Конвертировать
+                                    </button>
+                                </div>
+                            </form>
+                            {% if memory_result is not none %}
+                            <div class="memory-result mt-3 text-center">
+                                Результат: {{ memory_result }}
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <!-- Левая колонка -->
+                    <div class="col-md-6">
+                        <!-- Арифметический калькулятор -->
+                        <div class="calculator-card card mb-4">
+                            <div class="card-header py-3">
+                                <h5 class="m-0"><i class="bi bi-calculator"></i> Арифметические операции</h5>
+                            </div>
+                            <div class="card-body">
+                                <form method="POST">
+                                    <div class="mb-3">
+                                        <label class="form-label">Выражение</label>
+                                        <input type="text" class="form-control" name="expression" placeholder="Например: (2 + 3) * 4 ^ 2" value="{{ last_expression }}" required>
+                                        <div class="form-text">Поддерживаются операции: +, -, *, /, ^ (степень), скобки</div>
+                                    </div>
+                                    <button type="submit" class="btn btn-primary w-100">
+                                        <i class="bi bi-calculator-fill"></i> Вычислить
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+
+                        <!-- Перевод систем счисления -->
+                        <div class="calculator-card card mb-4">
+                            <div class="card-header py-3">
+                                <h5 class="m-0"><i class="bi bi-arrow-left-right"></i> Перевод систем счисления</h5>
+                            </div>
+                            <div class="card-body">
+                                <form method="POST">
+                                    <div class="mb-3">
+                                        <label class="form-label">Число</label>
+                                        <input type="text" class="form-control" name="number" placeholder="Введите число" value="{{ last_number }}" required>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-md-6 mb-3">
+                                            <label class="form-label">Из системы</label>
+                                            <select class="form-select" name="from_base">
+                                                <option value="2" {% if last_from_base == '2' %}selected{% endif %}>2 (двоичная)</option>
+                                                <option value="10" {% if last_from_base == '10' %}selected{% endif %}>10 (десятичная)</option>
+                                                <option value="8" {% if last_from_base == '8' %}selected{% endif %}>8 (восьмеричная)</option>
+                                                <option value="16" {% if last_from_base == '16' %}selected{% endif %}>16 (шестнадцатеричная)</option>
+                                            </select>
+                                        </div>
+                                        <div class="col-md-6 mb-3">
+                                            <label class="form-label">В систему</label>
+                                            <select class="form-select" name="to_base">
+                                                <option value="2" {% if last_to_base == '2' %}selected{% endif %}>2 (двоичная)</option>
+                                                <option value="10" {% if last_to_base == '10' %}selected{% endif %}>10 (десятичная)</option>
+                                                <option value="8" {% if last_to_base == '8' %}selected{% endif %}>8 (восьмеричная)</option>
+                                                <option value="16" {% if last_to_base == '16' %}selected{% endif %}>16 (шестнадцатеричная)</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <button type="submit" class="btn btn-primary w-100">
+                                        <i class="bi bi-arrow-repeat"></i> Перевести
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+
+                        <!-- Расчет параметров экрана -->
+                        <div class="calculator-card card mb-4">
+                            <div class="card-header py-3">
+                                <h5 class="m-0"><i class="bi bi-display"></i> Параметры экрана</h5>
+                            </div>
+                            <div class="card-body">
+                                <form method="POST">
+                                    <div class="mb-3">
+                                        <label class="form-label">Ширина (пиксели)</label>
+                                        <input type="number" class="form-control" name="screen_width" placeholder="Например: 1920" value="{{ last_screen_width }}" required>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">Высота (пиксели)</label>
+                                        <input type="number" class="form-control" name="screen_height" placeholder="Например: 1080" value="{{ last_screen_height }}" required>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">Диагональ (дюймы)</label>
+                                        <input type="number" step="0.1" class="form-control" name="screen_diagonal" placeholder="Например: 24" value="{{ last_screen_diagonal }}" required>
+                                    </div>
+                                    <button type="submit" class="btn btn-primary w-100">
+                                        <i class="bi bi-gear-fill"></i> Рассчитать
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Правая колонка -->
+                    <div class="col-md-6">
+                        <!-- Расчет объема памяти изображения -->
+                        <div class="calculator-card card mb-4">
+                            <div class="card-header py-3">
+                                <h5 class="m-0"><i class="bi bi-image"></i> Объем памяти изображения</h5>
+                            </div>
+                            <div class="card-body">
+                                <form method="POST">
+                                    <div class="row">
+                                        <div class="col-md-6 mb-3">
+                                            <label class="form-label">Ширина (пиксели)</label>
+                                            <input type="number" class="form-control" name="image_width" placeholder="Например: 1920" value="{{ last_image_width }}" required>
+                                        </div>
+                                        <div class="col-md-6 mb-3">
+                                            <label class="form-label">Высота (пиксели)</label>
+                                            <input type="number" class="form-control" name="image_height" placeholder="Например: 1080" value="{{ last_image_height }}" required>
+                                        </div>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">Глубина цвета</label>
+                                        <select class="form-select" name="color_depth">
+                                            <option value="1" {% if last_color_depth == '1' %}selected{% endif %}>1 бит (черно-белое)</option>
+                                            <option value="8" {% if last_color_depth == '8' %}selected{% endif %}>8 бит (256 цветов)</option>
+                                            <option value="16" {% if last_color_depth == '16' %}selected{% endif %}>16 бит (High Color)</option>
+                                            <option value="24" {% if last_color_depth == '24' %}selected{% endif %}>24 бит (True Color)</option>
+                                            <option value="32" {% if last_color_depth == '32' %}selected{% endif %}>32 бит (True Color + Alpha)</option>
+                                        </select>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">Коэффициент сжатия</label>
+                                        <input type="number" step="0.01" class="form-control" name="compression" value="{{ last_compression }}" placeholder="1.0 = без сжатия">
+                                    </div>
+                                    <button type="submit" class="btn btn-primary w-100">
+                                        <i class="bi bi-calculator-fill"></i> Рассчитать
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+
+                        <!-- Расчет разрешения из объема памяти -->
+                        <div class="calculator-card card mb-4">
+                            <div class="card-header py-3">
+                                <h5 class="m-0"><i class="bi bi-arrow-left-right"></i> Разрешение из объема памяти</h5>
+                            </div>
+                            <div class="card-body">
+                                <form method="POST">
+                                    <div class="mb-3">
+                                        <label class="form-label">Объем памяти</label>
+                                        <div class="input-group">
+                                            <input type="number" step="0.01" class="form-control" name="res_memory" placeholder="Например: 2" value="{{ last_res_memory }}" required>
+                                            <select class="form-select" name="res_memory_unit" style="max-width: 120px;">
+                                                <option value="Б" {% if last_res_memory_unit == 'Б' %}selected{% endif %}>Байт</option>
+                                                <option value="КБ" {% if last_res_memory_unit == 'КБ' %}selected{% endif %}>Килобайт</option>
+                                                <option value="МБ" {% if last_res_memory_unit == 'МБ' %}selected{% endif %}>Мегабайт</option>
+                                                <option value="ГБ" {% if last_res_memory_unit == 'ГБ' %}selected{% endif %}>Гигабайт</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">Глубина цвета</label>
+                                        <select class="form-select" name="res_color_depth">
+                                            <option value="1" {% if last_res_color_depth == '1' %}selected{% endif %}>1 бит (черно-белое)</option>
+                                            <option value="8" {% if last_res_color_depth == '8' %}selected{% endif %}>8 бит (256 цветов)</option>
+                                            <option value="16" {% if last_res_color_depth == '16' %}selected{% endif %}>16 бит (High Color)</option>
+                                            <option value="24" {% if last_res_color_depth == '24' %}selected{% endif %}>24 бит (True Color)</option>
+                                            <option value="32" {% if last_res_color_depth == '32' %}selected{% endif %}>32 бит (True Color + Alpha)</option>
+                                        </select>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">Соотношение сторон</label>
+                                        <select class="form-select" name="res_aspect_ratio">
+                                            <option value="4:3" {% if last_res_aspect_ratio == '4:3' %}selected{% endif %}>4:3 (стандартное)</option>
+                                            <option value="16:9" {% if last_res_aspect_ratio == '16:9' %}selected{% endif %}>16:9 (широкоэкранное)</option>
+                                            <option value="16:10" {% if last_res_aspect_ratio == '16:10' %}selected{% endif %}>16:10</option>
+                                            <option value="21:9" {% if last_res_aspect_ratio == '21:9' %}selected{% endif %}>21:9 (ультраширокое)</option>
+                                            <option value="1:1" {% if last_res_aspect_ratio == '1:1' %}selected{% endif %}>1:1 (квадратное)</option>
+                                        </select>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">Коэффициент сжатия</label>
+                                        <input type="number" step="0.01" class="form-control" name="res_compression" value="{{ last_res_compression }}" placeholder="1.0 = без сжатия">
+                                    </div>
+                                    <button type="submit" class="btn btn-primary w-100">
+                                        <i class="bi bi-arrow-repeat"></i> Рассчитать
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Блок результатов -->
+                {% if error or result or screen_result or image_result or resolution_result or memory_result is not none or operation_result %}
+                <div class="row mt-4">
+                    <div class="col-12">
+                        <div class="calculator-card card">
+                            <div class="card-header py-3">
+                                <h5 class="m-0"><i class="bi bi-clipboard-data"></i> Результаты вычислений</h5>
+                            </div>
+                            <div class="card-body">
+                                {% if error %}
+                                <div class="alert alert-danger" role="alert">
+                                    <i class="bi bi-exclamation-triangle-fill"></i> {{ error }}
+                                </div>
+                                {% endif %}
+                                
+                                {% if result %}
+                                <div class="alert alert-success">
+                                    <h6><i class="bi bi-check-circle-fill"></i> Результат вычисления:</h6>
+                                    <p class="mb-0 fs-5">{{ result }}</p>
+                                </div>
+                                {% endif %}
+                                
+                                {% if operation_result %}
+                                <div class="alert alert-info">
+                                    <h6><i class="bi bi-check-circle-fill"></i> Результат операции:</h6>
+                                    <p class="mb-0 fs-5">{{ operation_result }}</p>
+                                </div>
+                                {% endif %}
+                                
+                                {% if screen_result %}
+                                <div class="result-box">
+                                    <h5><i class="bi bi-display"></i> Параметры экрана:</h5>
+                                    <div class="table-responsive">
+                                        <table class="table table-bordered">
+                                            <tbody>
+                                                <tr><td>Соотношение сторон</td><td>{{ screen_result.aspect_ratio }}</td></tr>
+                                                <tr><td>Пикселей на дюйм (PPI)</td><td>{{ screen_result.ppi }}</td></tr>
+                                                <tr><td>Ширина экрана</td><td>{{ screen_result.width_cm }} см</td></tr>
+                                                <tr><td>Высота экрана</td><td>{{ screen_result.height_cm }} см</td></tr>
+                                                <tr><td>Площадь экрана</td><td>{{ screen_result.area }} см²</td></tr>
+                                                <tr><td>Плотность пикселей</td><td>{{ screen_result.pixel_density }} пикс/см²</td></tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                                {% endif %}
+                                
+                                {% if image_result %}
+                                <div class="result-box">
+                                    <h5><i class="bi bi-image"></i> Параметры изображения:</h5>
+                                    <div class="table-responsive">
+                                        <table class="table table-bordered">
+                                            <tbody>
+                                                <tr><td>Общее количество пикселей</td><td>{{ image_result.total_pixels }} пикселей</td></tr>
+                                                <tr><td>Объем памяти (биты)</td><td>{{ image_result.memory_bits }} бит</td></tr>
+                                                <tr><td>Объем памяти (байты)</td><td>{{ image_result.memory_bytes|round(2) }} Б</td></tr>
+                                                <tr><td>Объем памяти (с учетом сжатия)</td><td>{{ image_result.memory_display }} {{ image_result.memory_unit }}</td></tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                                {% endif %}
+                                
+                                {% if resolution_result %}
+                                <div class="result-box">
+                                    <h5><i class="bi bi-arrows-fullscreen"></i> Расчет разрешения:</h5>
+                                    <div class="table-responsive">
+                                        <table class="table table-bordered">
+                                            <tbody>
+                                                <tr><td>Ширина</td><td>{{ resolution_result.width }} пикселей</td></tr>
+                                                <tr><td>Высота</td><td>{{ resolution_result.height }} пикселей</td></tr>
+                                                <tr><td>Общее количество пикселей</td><td>{{ resolution_result.total_pixels }} пикселей</td></tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+
+            <div class="tab-pane fade" id="history" role="tabpanel" aria-labelledby="history-tab">
+                <div class="row">
+                    <div class="col-12">
+                        <div class="calculator-card card">
+                            <div class="card-header py-3 d-flex justify-content-between align-items-center">
+                                <h5 class="m-0"><i class="bi bi-clock-history"></i> История вычислений</h5>
+                                <button class="btn btn-sm btn-outline-danger" onclick="clearHistory()">
+                                    <i class="bi bi-trash"></i> Очистить историю
+                                </button>
+                            </div>
+                            <div class="card-body">
+                                {% if history %}
+                                    {% for item in history %}
+                                    <div class="history-item">
+                                        <div class="d-flex justify-content-between align-items-start">
+                                            <div>
+                                                <h6 class="mb-1">
+                                                    {% if item.type == 'calculation' %}
+                                                        <i class="bi bi-calculator text-primary"></i> Вычисление
+                                                    {% elif item.type == 'system_operation' %}
+                                                        <i class="bi bi-plus-circle text-success"></i> Операция с системами
+                                                    {% elif item.type == 'conversion' %}
+                                                        <i class="bi bi-arrow-left-right text-success"></i> Перевод системы
+                                                    {% elif item.type == 'memory_conversion' %}
+                                                        <i class="bi bi-hdd-stack text-info"></i> Перевод памяти
+                                                    {% elif item.type == 'screen_calculation' %}
+                                                        <i class="bi bi-display text-warning"></i> Расчет экрана
+                                                    {% elif item.type == 'image_calculation' %}
+                                                        <i class="bi bi-image text-purple"></i> Расчет изображения
+                                                    {% elif item.type == 'resolution_calculation' %}
+                                                        <i class="bi bi-arrows-fullscreen text-danger"></i> Расчет разрешения
+                                                    {% endif %}
+                                                </h6>
+                                                <p class="mb-1">{{ item.input }}</p>
+                                                <p class="mb-0 fw-bold">= {{ item.result }}</p>
+                                            </div>
+                                            <span class="history-time">{{ item.timestamp }}</span>
+                                        </div>
+                                    </div>
+                                    {% endfor %}
+                                {% else %}
+                                    <p class="text-muted text-center">История вычислений пуста</p>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="tab-pane fade" id="formulas" role="tabpanel" aria-labelledby="formulas-tab">
+                <div class="row">
+                    <div class="col-12">
+                        <div class="calculator-card card">
+                            <div class="card-header py-3">
+                                <h5 class="m-0"><i class="bi bi-journal-text"></i> Формулы по информатике</h5>
+                            </div>
+                            <div class="card-body">
+                                {% for formula in formulas %}
+                                <div class="formula-item">
+                                    <h5 class="mb-1">{{ formula.name }}</h5>
+                                    <p class="mb-0 text-muted">{{ formula.formula }}</p>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Подключаем Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        function clearHistory() {
+            fetch('/clear_history', {
+                method: 'POST',
+            }).then(response => {
+                if (response.status === 204) {
+                    location.reload();
+                }
+            });
+        }
+        
+        // Сохраняем активную вкладку при перезагрузке
+        document.addEventListener('DOMContentLoaded', function() {
+            // Восстанавливаем активную вкладку из localStorage
+            const activeTab = localStorage.getItem('activeTab');
+            if (activeTab) {
+                const tabTrigger = new bootstrap.Tab(document.querySelector(activeTab));
+                tabTrigger.show();
+            }
+            
+            // Сохраняем активную вкладку при изменении
+            const tabEl = document.querySelectorAll('button[data-bs-toggle="tab"]');
+            tabEl.forEach(tab => {
+                tab.addEventListener('shown.bs.tab', function (event) {
+                    localStorage.setItem('activeTab', event.target.getAttribute('data-bs-target'));
+                });
+            });
+        });
+    </script>
+</body>
+</html>
